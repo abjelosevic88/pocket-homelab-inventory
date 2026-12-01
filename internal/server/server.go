@@ -188,6 +188,7 @@ func (s *Server) Router() http.Handler {
 			r.Post("/import", s.handleImportJSON)
 			r.Post("/import.csv", s.handleImportCSV)
 			r.Get(strings.TrimPrefix(core.PortablePath, "/api/v1"), portable.Handler())
+			r.Get(strings.TrimPrefix(core.RecordsPath, "/api/v1"), s.recordsRoute().Handler())
 
 			r.Get("/pocket/search", core.SearchHandler(s.pocketSearch))
 			r.Get("/pocket/day/{date}", core.DayHandler(s.pocketDay))
@@ -312,7 +313,7 @@ func (s *Server) registerWithCore(ctx context.Context) error {
 		Icon:        "/favicon.svg", Version: Version,
 		URL: s.cfg.CoreAppURL, PublicURL: s.cfg.BaseURL, HealthPath: "/healthz", EnvPrefix: "INVENTORY", Category: "Home",
 		Publishes:    []string{"inventory.item_created", "inventory.item_updated", "inventory.adjusted", "inventory.item_archived"},
-		Offers:       linkOffers,
+		Offers:       append(append([]core.Offer(nil), linkOffers...), records.Offer()),
 		Portable:     portable,
 		Capabilities: capabilities,
 	}

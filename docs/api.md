@@ -111,6 +111,17 @@ With Pocket Core 0.49 or newer the app says in its manifest what it can do (cate
 | `pocket:widget` | `GET /pocket/widget` | What needs attention: `line` like `3 running low, 1 expired, 2 expiring soon` (empty when all is fine), the same three numbers as `metrics`, and up to 8 `items`, the ones running low first (`2 pcs left`, `none left`), then by expiry date (`expired yesterday`, `expires in 3 days`). "Soon" is the person's own *expiry warning* setting. Opens the Shopping page. |
 | `pocket:capture` | `POST /pocket/capture` | `{"request_id": "…", "kind": "item", "title": "", "text": "Olive oil"}` adds one item the way the app's own form does from a name alone: one of it, in the person's default unit, without a place or category, theirs alone. The title (or the first line of the text) is the name, the rest becomes the notes. Answers `201 {"id", "title", "url"}`. A name the person already has (capitals aside, archived items not counted) answers `400 {"error": "“Olive oil” is already in your inventory"}`: a quick line never changes how many there are. The same `request_id` again answers the item made the first time and adds nothing; the same id with other words answers `400`. |
 
+## Listed fields for analysis (pocket:records)
+
+`GET /pocket/records` under its own link scope `pocket:records` (`docs/records.md` in pocket-homelab-core) is what a reader that only analyses, such as Pocket Insights, may read: every item the person owns (archived ones too) and those items' quantity changes, cut down in the app to these fields. Nothing else leaves: never the notes, photos, serial numbers, links or movement notes. The scope opens this route only; it does not open the export, and `move:export` does not open this route.
+
+| Kind | Fields |
+|---|---|
+| `item` | `id`, `name`, `category`, `location`, `brand`, `model`, `barcode`, `quantity`, `unit`, `price` (major units), `currency` (the person's currency setting), `purchase_date`, `expiry_date`, `tags[]`, `archived`, `created_at`, `updated_at` |
+| `movement` | `id`, `item_id`, `delta`, `quantity_after`, `created_at` |
+
+`meta` carries `app` (`pocket-inventory`), `version` and the contract version `schema_version` (`1`).
+
 ## Pocket Core events
 
 With Pocket Core configured, every change below is queued in the same transaction as the write (subject `item:<id>`) and delivered to Core. Each payload carries `item_id`, `item` (the name), `quantity`, `unit` and, for the person who made the change, `user` / `user_email`.

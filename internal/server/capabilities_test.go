@@ -736,7 +736,7 @@ func TestManifestCapabilities(t *testing.T) {
 		offered[o.(map[string]any)["scope"].(string)] = true
 	}
 	for _, sc := range []string{"items:read", "items:adjust", "items:write", "activity:read", "move:export", "move:import",
-		core.ScopeSearch, core.ScopeDay, core.ScopeWidget, core.ScopeCapture} {
+		core.ScopeSearch, core.ScopeDay, core.ScopeWidget, core.ScopeCapture, core.ScopeRecords} {
 		if !offered[sc] {
 			t.Errorf("%s is not offered", sc)
 		}
